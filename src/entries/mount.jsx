@@ -8,7 +8,19 @@ import '../index.css';
 export function mount(Page, { protectedPage = false, marketing = false } = {}) {
   const element = document.getElementById('root');
   if (!element) throw new Error('Missing application root.');
-  createRoot(element).render(<StrictMode><AuthProvider><AppLayout marketing={marketing}>
-    {protectedPage ? <AuthGate><Page /></AuthGate> : <Page />}
-  </AppLayout></AuthProvider></StrictMode>);
+  createRoot(element).render(
+    <StrictMode>
+      <AuthProvider>
+        <AppLayout marketing={marketing}>
+          {protectedPage ? (
+            <AuthGate>
+              <Page />
+            </AuthGate>
+          ) : (
+            <Page />
+          )}
+        </AppLayout>
+      </AuthProvider>
+    </StrictMode>,
+  );
 }

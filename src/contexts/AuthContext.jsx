@@ -14,17 +14,37 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (!supabase) return;
     let active = true;
-    supabase.auth.getSession().then(({ data }) => {
-      if (active) { setSession(data.session); setLoading(false); }
-    }).catch(() => { if (active) setLoading(false); });
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, next) => {
-      if (active) { setSession(next); setLoading(false); }
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (active) {
+          setSession(data.session);
+          setLoading(false);
+        }
+      })
+      .catch(() => {
+        if (active) setLoading(false);
+      });
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, next) => {
+      if (active) {
+        setSession(next);
+        setLoading(false);
+      }
     });
-    return () => { active = false; subscription.unsubscribe(); };
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   useEffect(() => {
-    if (!user?.id) { setTopics(DEFAULT_TOPICS); setDisplayName(''); return; }
+    if (!user?.id) {
+      setTopics(DEFAULT_TOPICS);
+      setDisplayName('');
+      return;
+    }
     let active = true;
     const key = `devpulse:topics:${user.id}`;
     setDisplayName(user.user_metadata?.full_name || '');
@@ -32,27 +52,53 @@ export function AuthProvider({ children }) {
     try {
       const cached = JSON.parse(localStorage.getItem(key));
       if (Array.isArray(cached) && cached.length) setTopics(cached);
-    } catch { /* private storage might be unavailable */ }
-    if (navigator.onLine) supabase.from('profiles').select('display_name,topic_preferences').eq('id', user.id)
-      .maybeSingle().then(({ data, error }) => {
-        if (!active || error || !data) return;
-        if (data.display_name) setDisplayName(data.display_name);
-        if (data.topic_preferences?.length) {
-          setTopics(data.topic_preferences);
-          try { localStorage.setItem(key, JSON.stringify(data.topic_preferences)); } catch { /* optional */ }
-        }
-      }).catch(() => {});
-    return () => { active = false; };
+    } catch {
+      /* private storage might be unavailable */
+    }
+    if (navigator.onLine)
+      supabase
+        .from('profiles')
+        .select('display_name,topic_preferences')
+        .eq('id', user.id)
+        .maybeSingle()
+        .then(({ data, error }) => {
+          if (!active || error || !data) return;
+          if (data.display_name) setDisplayName(data.display_name);
+          if (data.topic_preferences?.length) {
+            setTopics(data.topic_preferences);
+            try {
+              localStorage.setItem(key, JSON.stringify(data.topic_preferences));
+            } catch {
+              /* optional */
+            }
+          }
+        })
+        .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, [user?.id]);
 
-  const updateTopics = useCallback(async (next) => {
-    if (!user || !navigator.onLine || !supabase) throw new Error('You must be online and signed in.');
-    if (!Array.isArray(next) || next.length < 1 || next.length > 6) throw new Error('Choose between 1 and 6 topics.');
-    const { error } = await supabase.from('profiles').update({ topic_preferences: next }).eq('id', user.id);
-    if (error) throw error;
-    setTopics(next);
-    try { localStorage.setItem(`devpulse:topics:${user.id}`, JSON.stringify(next)); } catch { /* optional */ }
-  }, [user?.id]);
+  const updateTopics = useCallback(
+    async (next) => {
+      if (!user || !navigator.onLine || !supabase)
+        throw new Error('You must be online and signed in.');
+      if (!Array.isArray(next) || next.length < 1 || next.length > 6)
+        throw new Error('Choose between 1 and 6 topics.');
+      const { error } = await supabase
+        .from('profiles')
+        .update({ topic_preferences: next })
+        .eq('id', user.id);
+      if (error) throw error;
+      setTopics(next);
+      try {
+        localStorage.setItem(`devpulse:topics:${user.id}`, JSON.stringify(next));
+      } catch {
+        /* optional */
+      }
+    },
+    [user?.id],
+  );
 
   const logout = useCallback(async () => {
     if (!supabase) return;
@@ -61,7 +107,9 @@ export function AuthProvider({ children }) {
     if (error) throw error;
     setSession(null);
   }, []);
-  const value = useMemo(() => ({ user, session, loading, topics, displayName, updateTopics, logout }),
-    [user, session, loading, topics, displayName, updateTopics, logout]);
+  const value = useMemo(
+    () => ({ user, session, loading, topics, displayName, updateTopics, logout }),
+    [user, session, loading, topics, displayName, updateTopics, logout],
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

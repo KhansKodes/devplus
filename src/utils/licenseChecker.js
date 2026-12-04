@@ -15,17 +15,25 @@ export function checkLicenses(repos = []) {
   const kinds = new Set(repos.map(getLicenseKind));
   const warnings = [];
   const unlicensed = repos.filter((repo) => getLicenseKind(repo) === 'unknown');
-  if (unlicensed.length) warnings.push({
-    severity: 'high', title: 'Missing or unrecognized license',
-    detail: `${unlicensed.length} repository(s) lack a recognized SPDX license. Public source code is not automatically licensed for reuse.`,
-  });
-  if (kinds.has('strong-copyleft') && kinds.has('permissive')) warnings.push({
-    severity: 'medium', title: 'Mixed strong copyleft and permissive licenses',
-    detail: 'GPL/AGPL terms can impose source-disclosure or distribution obligations when code is combined. MIT/Apache code can often be used alongside GPL code; compatibility depends on exact versions, combination and distribution.',
-  });
-  if (kinds.has('weak-copyleft') && kinds.has('permissive')) warnings.push({
-    severity: 'low', title: 'Review weak copyleft obligations',
-    detail: 'MPL/LGPL/EPL-style licenses can require notices or source availability for covered files or libraries.',
-  });
+  if (unlicensed.length)
+    warnings.push({
+      severity: 'high',
+      title: 'Missing or unrecognized license',
+      detail: `${unlicensed.length} repository(s) lack a recognized SPDX license. Public source code is not automatically licensed for reuse.`,
+    });
+  if (kinds.has('strong-copyleft') && kinds.has('permissive'))
+    warnings.push({
+      severity: 'medium',
+      title: 'Mixed strong copyleft and permissive licenses',
+      detail:
+        'GPL/AGPL terms can impose source-disclosure or distribution obligations when code is combined. MIT/Apache code can often be used alongside GPL code; compatibility depends on exact versions, combination and distribution.',
+    });
+  if (kinds.has('weak-copyleft') && kinds.has('permissive'))
+    warnings.push({
+      severity: 'low',
+      title: 'Review weak copyleft obligations',
+      detail:
+        'MPL/LGPL/EPL-style licenses can require notices or source availability for covered files or libraries.',
+    });
   return warnings;
 }

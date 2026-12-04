@@ -7,13 +7,20 @@ export function useBookmarks() {
   const [items, setItems] = useState([]);
   useEffect(() => {
     const load = () => {
-      try { const value = JSON.parse(localStorage.getItem(key) || '[]'); setItems(Array.isArray(value) ? value : []); }
-      catch { setItems([]); }
+      try {
+        const value = JSON.parse(localStorage.getItem(key) || '[]');
+        setItems(Array.isArray(value) ? value : []);
+      } catch {
+        setItems([]);
+      }
     };
     load();
     window.addEventListener('devpulse:bookmarks', load);
     window.addEventListener('storage', load);
-    return () => { window.removeEventListener('devpulse:bookmarks', load); window.removeEventListener('storage', load); };
+    return () => {
+      window.removeEventListener('devpulse:bookmarks', load);
+      window.removeEventListener('storage', load);
+    };
   }, [key]);
   return items;
 }

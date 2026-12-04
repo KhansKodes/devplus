@@ -1,138 +1,207 @@
-# DevPulse — Professional multi-page developer workspace
+# DevPulse
 
-DevPulse is a **true multi-page React web application**, not a client-side single-page application. Every primary route has its own HTML document and React entry point, built with **Vite multi-page compilation**. Navigation between the landing page, registration, sign-in, dashboard, repository explorer, stacks, and settings performs normal browser navigation.
+DevPulse is a **multi-page React developer workspace** for discovering open-source GitHub repositories, evaluating repository health and license compatibility, following personalized tech news, finding beginner-friendly issues to contribute to, and organizing research into shareable **Project Stacks**.
 
-The marketing site explains how DevPulse works before asking the visitor to create an account. A developer registers using **full name, email, password and password confirmation**, then signs in to access a personalized workspace.
+Unlike a traditional client-side SPA, every primary route has its own HTML document and React entry point compiled with **Vite multi-page bundling**, using standard browser navigation between pages.
+
+---
+
+## What's Inside the Project
+
+### Core Features
+
+- **Landing & Interactive Demo (`/`)**: Product overview, feature breakdown, workflow, FAQ, and an interactive **Live Health Analyzer** preview where visitors can test how repository freshness, stars, issues, and licenses affect the 0–100 health score.
+- **Authentication (`/register/`, `/login/`, `/reset-password/`)**:
+  - Account registration with full name, email, password, and password confirmation.
+  - Email/password sign-in and password-reset recovery emails via Supabase Auth.
+  - All private routes are protected by `AuthGate` on the client and enforced by **Supabase PostgreSQL Row-Level Security (RLS)** on the backend.
+- **Developer Dashboard (`/dashboard/`)**:
+  - Personalized tech news briefing pulled from **DEV Community** and **Hacker News (Algolia)** based on your selected topics.
+  - Filter articles by tab (Latest / Bookmarked), topic, source, or keyword search, and bookmark articles locally.
+  - **Contribution Radar** surfacing open GitHub `good first issue` opportunities matched to your interests.
+- **GitHub Explorer (`/explore/`)**:
+  - Live public GitHub repository search with filters for primary language, open-source license, minimum stars, and sort order (`best-match`, `stars`, `updated`), plus quick topic chips.
+  - Displays a 0–100 heuristic health score badge on each repository and lets you save repositories directly into a Project Stack.
+- **Project Stacks (`/stacks/` & `/stacks/detail/?id=<uuid>`)**:
+  - Create, rename, update, and delete curated collections of GitHub repositories and tech articles.
+  - Quick-add any GitHub repository by `owner/repository`.
+  - Visual comparisons with **Recharts** (health scores and language breakdown).
+  - Automated **License Compatibility Review** flagging missing/unknown SPDX licenses and mixed copyleft/permissive licenses.
+  - **Role-based collaboration** (`owner`, `editor`, `viewer`) via Supabase RPCs (`share_stack`, `remove_stack_member`, `list_stack_members`) and RLS.
+  - **PDF Technical Evaluation Briefing** export using `jsPDF` and `jspdf-autotable` (works online or from cached offline stack snapshots).
+- **Settings (`/settings/`)**: View your authenticated profile details and choose 1 to 6 technology interests (`react`, `javascript`, `typescript`, `python`, `ai`, `cloud`, `cybersecurity`, `devops`, `rust`) stored in `public.profiles`.
+- **Resilient Local Caching**: Uses **Dexie (IndexedDB)** to cache fetched repositories, news feeds, and user-scoped stack snapshots, plus `localStorage` for bookmarks and topic fallback. No service worker is used, so fresh page loads require a connection while already-loaded views can read cached snapshots offline.
+
+---
 
 ## Routes
 
-| Address | Page | Authentication |
+| Route | Page | Access |
 | --- | --- | --- |
-| `/` | Landing page: product explanation, demo, feature grid, workflow, FAQ | Public |
-| `/register/` | Account registration (name, email, password, confirmation) | Public |
-| `/login/` | Email + password sign-in, password-reset email | Public |
-| `/reset-password/` | New-password form for valid recovery sessions | Recovery session |
-| `/dashboard/` | Personalized tech-news feed, topic/source/text filters, contribution radar | Required |
-| `/explore/` | GitHub discovery with search, language, license, min stars and sort filters | Required |
-| `/stacks/` | Create, manage and access Project Stacks | Required |
-| `/stacks/detail/?id=<uuid>` | Stack charts, member roles, saved items, license review and PDF export | Required + stack membership |
-| `/settings/` | Account details and up to 6 user-selected topics | Required |
+| `/` | Landing page, interactive health demo, features, workflow, FAQ | Public |
+| `/register/` | Account registration (name, email, password, confirm password) | Public |
+| `/login/` | Email + password sign-in and password-reset request | Public |
+| `/reset-password/` | Set a new password from a valid recovery session | Recovery session |
+| `/dashboard/` | Personalized tech news feed, bookmarks, and Contribution Radar | Authenticated |
+| `/explore/` | GitHub repository search with language, license, star, and sort filters | Authenticated |
+| `/stacks/` | Create and manage Project Stacks | Authenticated |
+| `/stacks/detail/?id=<uuid>` | Stack charts, license check, items, member management, PDF export | Authenticated + stack member |
+| `/settings/` | Account info and up to 6 tracked technology interests | Authenticated |
 
-All private pages are individually protected by `AuthGate` and the underlying database actions are enforced by **Supabase PostgreSQL Row-Level Security**. The browser never receives a service-role credential.
+---
 
-## Stack
+## Tech Stack
 
-- React 19 + Vite 7, JavaScript/JSX, Tailwind CSS v4, Lucide icons.
-- **Vite multi-page build:** separate `<html>` files under the root and page folders, with entry files in `src/entries/`.
-- Supabase Authentication and PostgreSQL RLS. New user profile metadata is created by a database trigger.
-- GitHub search + issue search, DEV Community, Hacker News Algolia.
-- Dexie (IndexedDB) for fetched repositories, articles and stack snapshots; localStorage for bookmarks and topic preferences.
-- Recharts for stack comparisons; jsPDF + AutoTable for downloadable technical evaluation briefings.
-- No PWA, no service worker. Offline data in an already-loaded page is supported where cached.
+- **Frontend**: React 19, Vite 7 (multi-page build), Tailwind CSS v4, Lucide Icons (`lucide-react`)
+- **Backend / Auth / Database**: Supabase (`@supabase/supabase-js`), PostgreSQL with Row-Level Security & private schema RPCs
+- **Data & APIs**: GitHub REST Search/Repo APIs, DEV Community API, Hacker News Algolia API
+- **Storage & Visualization**: Dexie (IndexedDB), Recharts, jsPDF + `jspdf-autotable`
+- **Testing**: Node.js built-in test runner (`node --test`)
 
-## Local installation
+---
 
-Prerequisites: Node.js 20.19+ (Node.js 22 recommended) and npm. Run:
+## Project Structure
 
-```bash
-npm install
-cp .env.example .env.local
+```text
+DevPulse/
+├── index.html                  # Public landing page entry HTML
+├── register/index.html         # Registration page HTML
+├── login/index.html            # Sign-in page HTML
+├── reset-password/index.html   # Password recovery HTML
+├── dashboard/index.html        # Developer dashboard HTML
+├── explore/index.html          # GitHub explorer HTML
+├── stacks/index.html           # Project stacks list HTML
+├── stacks/detail/index.html    # Stack detail HTML
+├── settings/index.html         # Settings page HTML
+├── public/                     # Static assets (e.g., favicon.svg)
+├── src/
+│   ├── entries/                # Independent React mount scripts per HTML page
+│   ├── pages/                  # Page components for each route
+│   ├── components/
+│   │   ├── auth/               # AuthShell and AuthGate route guard
+│   │   ├── dashboard/          # FeedFilters, NewsCard, RepoCard, IssueRadar
+│   │   ├── landing/            # HealthPreview, FeatureGrid, Workflow, FAQ
+│   │   ├── layout/             # AppLayout and Navbar
+│   │   ├── stacks/             # StackCharts, StackEditor, StackItems, StackQuickAdd, LicensePanel, MembersPanel
+│   │   └── ui/                 # HealthBadge, Link, SaveToStack, SectionHeading, StateNotice
+│   ├── contexts/               # AuthContext (session, profile display name, topic preferences)
+│   ├── hooks/                  # useAuth, useBookmarks, useOfflineCache, useStacks
+│   ├── lib/                    # supabaseClient.js and Dexie db.js schema
+│   ├── services/               # githubApi.js, newsApi.js, stackService.js, pdfExportService.js, http.js
+│   ├── utils/                  # healthScore.js, licenseChecker.js, format.js
+│   └── index.css               # Tailwind v4 theme and component utility classes
+├── supabase/
+│   └── migrations/
+│       ├── 001_devpulse.sql            # Core schema, triggers, private helpers, RPCs, and RLS
+│       └── 002_devpulse_profiles.sql   # Profile display_name column and trigger update
+├── tests/
+│   ├── site-structure.test.js  # Verifies multi-page HTML/entry wiring, AuthGate, and registration checks
+│   └── utilities.test.js       # Unit tests for health scoring and license compatibility checks
+├── vite.config.js              # Vite multi-page Rollup entry configuration
+└── package.json
 ```
 
-Set real project credentials in `.env.local`:
+---
+
+## Local Installation & Setup
+
+### 1. Prerequisites
+
+- **Node.js** `20.19+` (Node.js `22` recommended)
+- **npm** (or `pnpm`)
+- A **Supabase** project (free tier works)
+
+### 2. Install Dependencies
+
+```bash
+cd DevPulse
+npm install
+```
+
+### 3. Configure Environment Variables
+
+Create a `.env` (or `.env.local`) file inside `DevPulse/` with your Supabase project **root URL** and **public anon/publishable key**:
 
 ```env
-VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
 VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLIC_ANON_OR_PUBLISHABLE_KEY
 ```
 
-**Never include a Supabase service-role key in `VITE_...` environment variables** because Vite bundles them into browser code. The landing page can render without Supabase credentials, but auth and protected workspace features require them.
+> **Important:**
+> - Use your base project URL (`https://YOUR_PROJECT_REF.supabase.co`) — do **not** append `/rest/v1/`.
+> - **Never** put a `service_role` or secret key in any `VITE_` variable because Vite embeds `VITE_` variables into client-side browser bundles.
+> - `.env` and `.env.local` are already excluded in `.gitignore`.
 
-In your Supabase project, go to **SQL Editor**. Execute both files **in this exact order**:
+### 4. Set Up the Supabase Database
 
-1. `supabase/migrations/001_devpulse.sql` — enums, tables, indexes, ownership triggers, private authorization helpers and RLS.
-2. `supabase/migrations/002_devpulse_profiles.sql` — profile `display_name` and registration-name initialization.
+Open your project in the **Supabase Dashboard → SQL Editor** and run the migration scripts **in order**:
 
-The first migration is intended for a **fresh DevPulse schema**. For projects that already ran `001_devpulse.sql` in the previous version, run only the second migration. Do not reapply `001` on existing tables.
+1. Run `supabase/migrations/001_devpulse.sql` (creates enums, `profiles`, `stacks`, `stack_members`, `saved_items`, triggers, private helper functions, public RPCs, and RLS policies).
+2. Run `supabase/migrations/002_devpulse_profiles.sql` (adds `display_name` to `profiles` and updates the signup trigger).
 
-Under **Supabase → Authentication → Providers**, enable Email sign-in. Under **Authentication → URL Configuration**, set the Site URL to your development origin (usually `http://localhost:5173`) and add the following redirect allow-list entries for development:
+> **Note on creating stacks (`stack_read` RLS policy):**
+> `createStack` uses `.insert(...).select().single()`, which executes `INSERT ... RETURNING *`. Because `on_stack_created` is an `AFTER INSERT` trigger, PostgreSQL evaluates the `SELECT` policy (`stack_read`) before the owner row is inserted into `stack_members`. If you encounter `new row violates row-level security policy for table "stacks"` when creating a stack, run this in **Supabase → SQL Editor**:
+>
+> ```sql
+> drop policy if exists stack_read on public.stacks;
+> create policy stack_read on public.stacks
+> for select to authenticated
+> using (
+>   owner_id = (select auth.uid())
+>   or private.my_stack_role(id) is not null
+> );
+> ```
 
-```text
-http://localhost:5173/login/
-http://localhost:5173/reset-password/
-```
+### 5. Configure Supabase Authentication
 
-Use the equivalent absolute HTTPS URLs for your deployed production domain. Configure a production SMTP provider for reliable signup, verification and reset emails. Supabase's default email-confirmation setting determines whether users must verify before signing in. DevPulse requires users to complete a separate sign-in after the signup form.
+1. In **Supabase → Authentication → Providers**, ensure **Email** sign-in is enabled.
+2. In **Supabase → Authentication → URL Configuration**:
+   - Set **Site URL** to `http://localhost:5173` (or your production HTTPS origin).
+   - Add these **Redirect URLs**:
+     ```text
+     http://localhost:5173/login/
+     http://localhost:5173/reset-password/
+     ```
+     *(Use your production HTTPS URLs when deploying.)*
+3. Configure an SMTP provider in Supabase for reliable signup verification and password-reset emails (or toggle **Confirm email** off under **Authentication → Providers → Email** during local testing).
 
-Start the app:
+### 6. Start the Development Server
 
 ```bash
 npm run dev
 ```
 
-Open `http://localhost:5173/` and follow the registration and sign-in flow. Vite serves the nested pages via each `index.html` during development.
+Open `http://localhost:5173/` in your browser, register an account at `/register/`, confirm your email if enabled, and sign in at `/login/`.
 
-## Production build
+---
 
-```bash
-npm run build
-npm run preview
-```
+## Available Scripts
 
-Vite writes the individual HTML documents to `dist/index.html`, `dist/register/index.html`, `dist/login/index.html`, etc. Deploy the entire `dist/` directory to any static hosting provider that serves directory `index.html` files (including nested `/stacks/detail/`). Configure HTTPS and set your production Supabase redirect allow-list. **Do not use a global SPA catch-all redirect to `/index.html`**, since that would defeat multi-page navigation.
+Run these from inside `DevPulse/`:
 
-## Features and role enforcement
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start Vite development server on port `5173` (`--host 0.0.0.0`) |
+| `npm run build` | Build all multi-page HTML & asset bundles into `dist/` |
+| `npm run preview` | Preview the production `dist/` build locally |
+| `npm test` | Run the test suite (`node --test tests/*.test.js`) |
 
-The onboarding process sets `topic_preferences = ['react','ai','cloud','cybersecurity']` via the `profiles` trigger. Signed-in users can choose up to six interests in `/settings/`, which inform the news feed, suggested repository searches, and contribution radar. Dashboard controls additionally narrow news by individual topic, source and free-text title/description search. Explorer filters build native GitHub repository search qualifiers.
+---
 
-Project Stack roles:
+## Production Build & Deployment
 
-| Role | View and export | Add/remove saved items | Rename/delete/share stacks |
-| --- | --- | --- | --- |
-| Owner | Yes | Yes | Yes |
-| Editor | Yes | Yes | No |
-| Viewer | Yes | No | No |
+1. Ensure `.env` / `.env.local` contains your production `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+2. Build the static bundle:
+   ```bash
+   npm run build
+   ```
+3. Deploy the entire `dist/` folder to any static host that serves directory `index.html` files (including nested routes like `/stacks/detail/`).
+4. **Do not** add a global SPA rewrite redirecting all routes to `/index.html`, as DevPulse relies on separate HTML documents per route.
+5. Add your production HTTPS `/login/` and `/reset-password/` URLs to **Supabase → Authentication → URL Configuration**.
 
-The UI hides actions that the member cannot perform. **RLS policies and Supabase RPC server checks provide the authorization boundary**, not hidden buttons alone. Stack sharing is limited to users who already registered.
+---
 
-Health scores are **heuristics**, not repository security audits or clinical-grade risk assessments. License warnings flag combinations that may require review, not legal conclusions.
+## Notes & Disclaimers
 
-## Project structure
-
-```text
-src/
-  entries/         # Independent React mounts for each HTML page
-  pages/           # Landing, registration, login, recovery, dashboard, explore, stacks, settings
-  components/
-    auth/          # Sign-in shell and private-page authorization guard
-    dashboard/     # News, filtering, repository cards and contribution radar
-    landing/       # Hero preview, features, product workflow and FAQ
-    layout/        # Nav, offline banner and footer
-    stacks/        # Charts, editor, members, license panel, saved items
-    ui/            # Shared controls and native document links
-  contexts/        # Supabase session and preferences
-  hooks/           # Auth, local cache, bookmarks and stacks
-  lib/             # Supabase client and Dexie schema
-  services/        # GitHub, news, Supabase stack operations and PDF export
-  utils/           # Health scoring, license analysis, formatting
-supabase/migrations/
-tests/
-```
-
-## Reliability and caching
-
-A successful online read stores fetched news and repositories into IndexedDB. Saved stacks have user-scoped IndexedDB snapshots. On disconnect, data can be shown from those snapshots and PDFs can be generated from cached stack details. If there is no cached result, the UI displays an actionable empty/error message. Writes are disabled when offline.
-
-Without a service worker, **loading a fresh page when fully offline is not supported**, even though already-loaded pages can show cached data. GitHub unauthenticated API calls are rate limited, and API errors may fall back to saved results. This app has no hardcoded demo articles or fake live repository metrics.
-
-## Testing / current verification
-
-Run unit and project-structure tests:
-
-```bash
-npm test
-```
-
-The code was parsed using the TypeScript JSX parser and relative imports were checked. Live Supabase signup, real GitHub/DEV/HN network calls and a Vite production build must be checked after installing dependencies and configuring your Supabase project. They cannot be confirmed without access to your backend credentials and npm registry.
-#   d e v p l u s  
- 
+- **GitHub API Rate Limits**: Repository and issue searches use unauthenticated public GitHub REST API requests, which are subject to GitHub's unauthenticated rate limits.
+- **Health Scores & License Warnings**: Repository health scores (0–100) are heuristic indicators based on freshness, stars, open issues, archived status, and license presence—not security audits. License-mix warnings highlight combinations that warrant review and do not constitute legal advice.

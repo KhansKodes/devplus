@@ -7,8 +7,14 @@ const tones = {
 };
 export default function HealthBadge({ repo, showScore = true }) {
   const health = getHealthScore(repo);
-  return <span title="Heuristic activity, popularity, issue pressure and license indicator"
-    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${tones[health.tone]}`}>
-    <span className="size-1.5 rounded-full bg-current" />{showScore && `${health.score}/100 · `}{health.label}
-  </span>;
+  return (
+    <span
+      title="Heuristic activity, popularity, issue pressure and license indicator"
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${tones[health.tone]}`}
+    >
+      <span className="size-1.5 rounded-full bg-current" />
+      {showScore && `${health.score}/100 · `}
+      {health.label}
+    </span>
+  );
 }

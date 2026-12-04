@@ -3,9 +3,15 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 
 const pages = new Map([
-  ['', 'landing'], ['register/', 'register'], ['login/', 'login'], ['reset-password/', 'resetPassword'],
-  ['dashboard/', 'dashboard'], ['explore/', 'explore'], ['stacks/', 'stacks'],
-  ['stacks/detail/', 'stackDetail'], ['settings/', 'settings'],
+  ['', 'landing'],
+  ['register/', 'register'],
+  ['login/', 'login'],
+  ['reset-password/', 'resetPassword'],
+  ['dashboard/', 'dashboard'],
+  ['explore/', 'explore'],
+  ['stacks/', 'stacks'],
+  ['stacks/detail/', 'stackDetail'],
+  ['settings/', 'settings'],
 ]);
 
 test('every page has an independent HTML document and entry point', () => {
@@ -18,7 +24,9 @@ test('every page has an independent HTML document and entry point', () => {
 });
 
 test('private routes use a session gate and there is no service worker', () => {
-  for (const [entry] of [...pages].filter(([p]) => ['dashboard/', 'explore/', 'stacks/', 'stacks/detail/', 'settings/'].includes(p))) {
+  for (const [entry] of [...pages].filter(([p]) =>
+    ['dashboard/', 'explore/', 'stacks/', 'stacks/detail/', 'settings/'].includes(p),
+  )) {
     const name = pages.get(entry);
     assert.match(readFileSync(`src/entries/${name}.jsx`, 'utf8'), /protectedPage:\s*true/);
   }

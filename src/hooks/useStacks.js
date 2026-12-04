@@ -11,17 +11,30 @@ export function useStacks() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const refresh = useCallback(async () => {
-    if (!user) { setStacks([]); setLoading(false); return; }
-    setLoading(true); setError('');
-    try { setStacks(await fetchStacks(user.id, online)); }
-    catch (error) { setError(messageOf(error)); }
-    finally { setLoading(false); }
+    if (!user) {
+      setStacks([]);
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setError('');
+    try {
+      setStacks(await fetchStacks(user.id, online));
+    } catch (error) {
+      setError(messageOf(error));
+    } finally {
+      setLoading(false);
+    }
   }, [online, user?.id]);
-  useEffect(() => { refresh(); }, [refresh]);
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
   return { stacks, loading, error, online, refresh };
 }
 
 export function getStackRole(stack, userId) {
-  return stack?.stack_members?.find((member) => member.user_id === userId)?.role
-    || (stack?.owner_id === userId ? 'owner' : 'viewer');
+  return (
+    stack?.stack_members?.find((member) => member.user_id === userId)?.role ||
+    (stack?.owner_id === userId ? 'owner' : 'viewer')
+  );
 }

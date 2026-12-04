@@ -8,19 +8,33 @@ db.version(1).stores({
 });
 
 export async function safeCacheWrite(table, record) {
-  try { await db.table(table).put(record); } catch (error) { console.warn('Local cache write unavailable:', error); }
+  try {
+    await db.table(table).put(record);
+  } catch (error) {
+    console.warn('Local cache write unavailable:', error);
+  }
 }
 
 export async function safeCacheRead(table, key) {
-  try { return await db.table(table).get(key); } catch { return null; }
+  try {
+    return await db.table(table).get(key);
+  } catch {
+    return null;
+  }
 }
 
 export async function getOfflineStacks(userId) {
-  try { return await db.offlineStacks.where('userId').equals(userId).toArray(); }
-  catch { return []; }
+  try {
+    return await db.offlineStacks.where('userId').equals(userId).toArray();
+  } catch {
+    return [];
+  }
 }
 
 export async function removeOfflineStack(userId, stackId) {
-  try { await db.offlineStacks.delete(`${userId}:${stackId}`); }
-  catch (error) { console.warn('Offline stack cache unavailable:', error); }
+  try {
+    await db.offlineStacks.delete(`${userId}:${stackId}`);
+  } catch (error) {
+    console.warn('Offline stack cache unavailable:', error);
+  }
 }

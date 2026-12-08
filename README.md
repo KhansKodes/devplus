@@ -1,65 +1,90 @@
 # DevPulse
 
+**Live Production App:** [https://devvplus.vercel.app/](https://devvplus.vercel.app/)
+
 DevPulse is a **React single-page Progressive Web Application (PWA)** for discovering open-source GitHub repositories, evaluating repository health and license compatibility, following personalized tech news, finding beginner-friendly issues to contribute to, and organizing research into shareable **Project Stacks**.
 
-It uses **React Router (`react-router-dom`)** for client-side navigation, **`React.lazy` + `Suspense`** for route- and chart-level code splitting, **Context API** (`AuthContext`) for global session and preference state, **Dexie (IndexedDB)** + **`localStorage`** for client-side data caching, and a **Service Worker (`public/sw.js`)** for offline app-shell availability.
+---
+
+## Architecture & Key Engineering Highlights
+
+- **Single-Page Application (`react-router-dom`)**: Client-side routing via `BrowserRouter`, `Routes`, and `Route` in [src/App.jsx](src/App.jsx), with dynamic page titles and smooth hash-link scrolling (`RouteEffects`).
+- **Authentication & Route Protection**: Email/password authentication and recovery via Supabase Auth (`AuthContext`), paired with an `AuthGate` layout route (`<Route element={<AuthGate />}>`) protecting all private pages and backed by PostgreSQL Row-Level Security (RLS).
+- **Performance Optimization**:
+  - Route-level code splitting with `React.lazy` + `Suspense` for every page in [src/App.jsx](src/App.jsx).
+  - Heavy chart library splitting (`recharts`) via lazy-loaded `StackCharts` in [src/pages/StackDetail.jsx](src/pages/StackDetail.jsx).
+  - Component and hook memoization using `React.memo` (`HealthBadge`, `RepoCard`, `NewsCard`), `useMemo`, and `useCallback`.
+- **Offline & PWA Capabilities**:
+  - Production **Service Worker** ([public/sw.js](public/sw.js)) + **Web App Manifest** ([public/manifest.webmanifest](public/manifest.webmanifest)) caching the app shell and static assets for offline navigation.
+  - **Dexie (IndexedDB)** ([src/lib/db.js](src/lib/db.js)) caching repository searches, tech news feeds, and user-scoped Project Stack snapshots.
+  - **`localStorage`** storing per-user article bookmarks and fallback topic preferences.
 
 ---
 
-## What's Inside the Project
+## Routes & How to Use the App
 
-### Core Features
-
-- **Landing & Interactive Demo (`/`)**: Product overview, feature breakdown, workflow, FAQ, and an interactive **Live Health Analyzer** preview where visitors can test how repository freshness, stars, issues, and licenses affect the 0–100 health score.
-- **Authentication (`/register/`, `/login/`, `/reset-password/`)**:
-  - Account registration with full name, email, password, and password confirmation.
-  - Email/password sign-in and password-reset recovery emails via Supabase Auth.
-  - All private routes are protected by `AuthGate` via React Router nested routes and enforced on the backend by **Supabase PostgreSQL Row-Level Security (RLS)**.
-- **Developer Dashboard (`/dashboard/`)**:
-  - Personalized tech news briefing pulled from **DEV Community** and **Hacker News (Algolia)** based on your selected topics.
-  - Filter articles by tab (Latest / Bookmarked), topic, source, or keyword search, and bookmark articles locally.
-  - **Contribution Radar** surfacing open GitHub `good first issue` opportunities matched to your interests.
-- **GitHub Explorer (`/explore/`)**:
-  - Live public GitHub repository search with filters for primary language, open-source license, minimum stars, and sort order (`best-match`, `stars`, `updated`), plus quick topic chips.
-  - Displays a 0–100 heuristic health score badge on each repository and lets you save repositories directly into a Project Stack.
-- **Project Stacks (`/stacks/` & `/stacks/detail/?id=<uuid>`)**:
-  - Create, rename, update, and delete curated collections of GitHub repositories and tech articles.
-  - Quick-add any GitHub repository by `owner/repository`.
-  - Lazy-loaded **Recharts** visualizations (`StackCharts`) comparing stars, open issues, and language distribution.
-  - Automated **License Compatibility Review** flagging missing/unknown SPDX licenses and mixed copyleft/permissive licenses.
-  - **Role-based collaboration** (`owner`, `editor`, `viewer`) via Supabase RPCs (`share_stack`, `remove_stack_member`, `list_stack_members`) and RLS.
-  - **PDF Technical Evaluation Briefing** export using `jsPDF` and `jspdf-autotable` (works online or from cached offline stack snapshots).
-- **Settings (`/settings/`)**: View your authenticated profile details and choose 1 to 6 technology interests (`react`, `javascript`, `typescript`, `python`, `ai`, `cloud`, `cybersecurity`, `devops`, `rust`) stored in `public.profiles`.
-- **Offline & PWA Support**:
-  - **Service Worker (`public/sw.js`)** + **Web App Manifest (`public/manifest.webmanifest`)** cache the production app shell and static assets for offline navigation.
-  - **Dexie (IndexedDB)** caches fetched repositories, news feeds, and user-scoped stack snapshots, and `localStorage` stores bookmarks and topic fallback preferences.
-
----
-
-## Routes
-
-| Route | Page | Access |
+| Route | Access | Purpose |
 | --- | --- | --- |
-| `/` | Landing page, interactive health demo, features, workflow, FAQ | Public |
-| `/register/` | Account registration (name, email, password, confirm password) | Public |
-| `/login/` | Email + password sign-in and password-reset request | Public |
-| `/reset-password/` | Set a new password from a valid recovery session | Recovery session |
-| `/dashboard/` | Personalized tech news feed, bookmarks, and Contribution Radar | Authenticated (`AuthGate`) |
-| `/explore/` | GitHub repository search with language, license, star, and sort filters | Authenticated (`AuthGate`) |
-| `/stacks/` | Create and manage Project Stacks | Authenticated (`AuthGate`) |
-| `/stacks/detail/?id=<uuid>` | Stack charts, license check, items, member management, PDF export | Authenticated (`AuthGate`) + stack member |
-| `/settings/` | Account info and up to 6 tracked technology interests | Authenticated (`AuthGate`) |
+| `/` | Public | Landing page, product overview, workflow, FAQ, and interactive **Live Health Analyzer** demo |
+| `/register/` | Public | Create an account (full name, email, password `8+` chars, password confirmation) |
+| `/login/` | Public | Sign in with email & password, or request a password-reset email |
+| `/reset-password/` | Recovery session | Set a new password after opening a Supabase recovery email link |
+| `/dashboard/` | Authenticated (`AuthGate`) | Personalized tech news feed (DEV Community + Hacker News), bookmarks, and **Contribution Radar** |
+| `/explore/` | Authenticated (`AuthGate`) | Live GitHub repository explorer with language, license, minimum stars, and sort filters |
+| `/stacks/` | Authenticated (`AuthGate`) | Create, inspect, and delete Project Stacks |
+| `/stacks/detail/?id=<uuid>` | Authenticated (`AuthGate`) + Member | View stack analytics, license compatibility, saved items, team sharing, and export PDF briefings |
+| `/settings/` | Authenticated (`AuthGate`) | View account profile and select 1 to 6 tracked technology interests |
+
+### User Workflow
+1. **Register & Sign In**: Create an account at `/register/`, confirm your email if confirmation is enabled, and sign in at `/login/`.
+2. **Choose Interests (`/settings/`)**: Pick 1 to 6 interests (`react`, `javascript`, `typescript`, `python`, `ai`, `cloud`, `cybersecurity`, `devops`, `rust`). These shape your dashboard feed, GitHub explorer defaults, and Contribution Radar.
+3. **Read News & Find Issues (`/dashboard/`)**:
+   - Filter curated articles by **For you / Saved articles**, technology tag, publisher (`DEV Community` / `Hacker News`), or search keywords.
+   - Bookmark articles locally or save them into any editable Project Stack.
+   - Use **Contribution Radar** to find open GitHub `good first issue` issues filtered by your preferred programming languages.
+4. **Explore GitHub Repositories (`/explore/`)**:
+   - Search repositories with qualifiers for primary language, SPDX license (`mit`, `apache-2.0`, `gpl-3.0`, `bsd-3-clause`, `mpl-2.0`), minimum stars (`100+`, `1000+`, `10000+`), and sort order (`best-match`, `stars`, `updated`).
+   - Each repository shows a **0–100 Health Score** (`Thriving` >= 70, `Maintenance Mode` 40–69, `High Risk` < 40) computed heuristically in [src/utils/healthScore.js](src/utils/healthScore.js) from push recency, stars, open-issue ratio, license presence, and archive status.
+5. **Collaborate in Project Stacks (`/stacks/` & `/stacks/detail/?id=<uuid>`)**:
+   - Create a stack and save repositories/articles from `/explore/`, `/dashboard/`, or by entering `owner/repository` / article URLs in **Add to this stack**.
+   - Inspect **Stars vs. open issues** and **Languages by repository** charts (`Recharts`), plus **License compatibility** warnings ([src/utils/licenseChecker.js](src/utils/licenseChecker.js)).
+   - Share stacks with registered DevPulse users by email as **Viewer** (read + export) or **Editor** (add/remove items); **Owners** can also rename, delete, and manage members.
+   - Click **Export briefing PDF** ([src/services/pdfExportService.js](src/services/pdfExportService.js)) to download a formatted A4 technical briefing (`jsPDF` + `jspdf-autotable`), even when offline using cached stack snapshots.
 
 ---
 
-## Tech Stack
+## APIs & External Integrations
 
-- **Frontend**: React 19, React Router DOM 7, Vite 7, Tailwind CSS v4, Lucide Icons (`lucide-react`)
-- **Performance**: `React.lazy` + `Suspense` route & chart splitting, `React.memo`, `useMemo`, `useCallback`
-- **Backend / Auth / Database**: Supabase (`@supabase/supabase-js`), PostgreSQL with Row-Level Security & private schema RPCs
-- **Data & APIs**: GitHub REST Search/Repo APIs, DEV Community API, Hacker News Algolia API
-- **Offline / PWA / Visualization**: Service Worker (`public/sw.js`), Web App Manifest, Dexie (IndexedDB), Recharts, jsPDF + `jspdf-autotable`
-- **Testing**: Node.js built-in test runner (`node --test`)
+All external HTTP calls go through [src/services/http.js](src/services/http.js), which applies a 16-second `AbortController` timeout and standardized rate-limit/timeout error handling.
+
+### 1. GitHub REST API ([src/services/githubApi.js](src/services/githubApi.js))
+Uses `Accept: application/vnd.github+json` and `X-GitHub-Api-Version: 2022-11-28` (unauthenticated public requests):
+- **Repository Search**: `GET https://api.github.com/search/repositories?q=...&per_page=18` (builds `language:`, `license:`, and `stars:>=` qualifiers plus optional `sort` & `order=desc`).
+- **Contribution Radar Issues**: `GET https://api.github.com/search/issues?q=label:"good first issue" state:open is:issue language:<lang>&sort=updated&order=desc&per_page=6` (queries up to 2 languages in parallel via `Promise.allSettled` and deduplicates up to 8 issues).
+- **Direct Repository Lookup**: `GET https://api.github.com/repos/{owner}/{repo}` (used by `StackQuickAdd` after validating `owner/repository` format).
+- **Rate Limits & Fallback**: If GitHub returns `403` or `429`, the UI surfaces a clear rate-limit error and falls back to cached IndexedDB results when available (`useOfflineCache`).
+
+### 2. Tech News APIs ([src/services/newsApi.js](src/services/newsApi.js))
+Queries up to 6 user topics in parallel (`Promise.allSettled`), deduplicates by URL, and sorts newest-first (up to 24 articles):
+- **DEV Community API**: `GET https://dev.to/api/articles?tag=<topic>&per_page=7`
+- **Hacker News Algolia API**: `GET https://hn.algolia.com/api/v1/search?query=<topic>&tags=story&hitsPerPage=7`
+
+### 3. Supabase Auth, PostgREST & RPCs ([src/lib/supabaseClient.js](src/lib/supabaseClient.js), [src/services/stackService.js](src/services/stackService.js))
+- **Authentication (`supabase.auth`)**: `signUp`, `signInWithPassword`, `resetPasswordForEmail`, `updateUser`, `signOut`, `getSession`, and `onAuthStateChange`.
+- **Database Tables (PostgreSQL + RLS)**:
+  - `public.profiles` (`id`, `display_name`, `topic_preferences`) — auto-created by `on_auth_user_created` trigger.
+  - `public.stacks` (`id`, `owner_id`, `name`, `description`) — auto-adds creator as `owner` via `on_stack_created` trigger.
+  - `public.stack_members` (`stack_id`, `user_id`, `role`: `'owner' | 'editor' | 'viewer'`).
+  - `public.saved_items` (`id`, `stack_id`, `item_type`: `'repo' | 'article'`, `item_key`, `payload` `jsonb`, `added_by`).
+- **Database RPCs (`SECURITY INVOKER` wrappers over `private.*` functions)**:
+  - `share_stack(p_stack_id, p_email, p_role)`
+  - `remove_stack_member(p_stack_id, p_user_id)`
+  - `list_stack_members(p_stack_id)`
+
+### 4. Browser Storage & Service Worker
+- **IndexedDB (`Dexie` database `devpulse-cache`)**: Stores `cachedRepos`, `cachedNews`, and `offlineStacks` ([src/lib/db.js](src/lib/db.js)).
+- **`localStorage`**: Stores `devpulse:bookmarks:<userId>` and `devpulse:topics:<userId>`.
+- **Service Worker ([public/sw.js](public/sw.js))**: Registered in production (`import.meta.env.PROD`) inside [src/main.jsx](src/main.jsx). Uses network-first navigation with `/index.html` offline fallback and stale-while-revalidate for same-origin static assets (cross-origin API requests pass straight through).
 
 ---
 
@@ -67,36 +92,37 @@ It uses **React Router (`react-router-dom`)** for client-side navigation, **`Rea
 
 ```text
 DevPulse/
-├── index.html                  # Root SPA HTML document
+├── index.html                  # Root SPA HTML document + PWA manifest link
 ├── public/
 │   ├── favicon.svg             # App icon
 │   ├── manifest.webmanifest    # PWA manifest
-│   └── sw.js                   # Production Service Worker for offline shell & asset caching
+│   └── sw.js                   # Production Service Worker
 ├── src/
-│   ├── main.jsx                # React root mount & Service Worker registration
+│   ├── main.jsx                # React root mount + Service Worker registration
 │   ├── App.jsx                 # BrowserRouter, lazy routes, Suspense fallback, AuthGate
-│   ├── pages/                  # Route pages (Landing, Dashboard, Explore, Stacks, Settings, Auth, NotFound)
+│   ├── pages/                  # LandingPage, RegisterPage, LoginPage, PasswordResetPage,
+│   │                           # Dashboard, ExploreRepos, ProjectStacks, StackDetail, SettingsPage, NotFoundPage
 │   ├── components/
-│   │   ├── auth/               # AuthShell and AuthGate route guard
+│   │   ├── auth/               # AuthShell, AuthGate
 │   │   ├── dashboard/          # FeedFilters, NewsCard, RepoCard, IssueRadar
 │   │   ├── landing/            # HealthPreview, FeatureGrid, Workflow, FAQ
-│   │   ├── layout/             # AppLayout and Navbar
+│   │   ├── layout/             # AppLayout, Navbar
 │   │   ├── stacks/             # StackCharts, StackEditor, StackItems, StackQuickAdd, LicensePanel, MembersPanel
 │   │   └── ui/                 # HealthBadge, Link, SaveToStack, SectionHeading, StateNotice
 │   ├── contexts/               # AuthContext (session, profile display name, topic preferences)
-│   ├── hooks/                  # useAuth, useBookmarks, useOfflineCache, useStacks
-│   ├── lib/                    # supabaseClient.js and Dexie db.js schema
+│   ├── hooks/                  # useAuth, useBookmarks, useOfflineCache, useOnlineStatus, useStacks
+│   ├── lib/                    # supabaseClient.js, db.js (Dexie IndexedDB)
 │   ├── services/               # githubApi.js, newsApi.js, stackService.js, pdfExportService.js, http.js
 │   ├── utils/                  # healthScore.js, licenseChecker.js, format.js
-│   └── index.css               # Tailwind v4 theme and component utility classes
+│   └── index.css               # Tailwind CSS v4 theme & component utility classes
 ├── supabase/
 │   └── migrations/
-│       ├── 001_devpulse.sql            # Core schema, triggers, private helpers, RPCs, and RLS
+│       ├── 001_devpulse.sql            # Core schema, triggers, private helpers, RPCs, RLS
 │       ├── 002_devpulse_profiles.sql   # Profile display_name column and trigger update
-│       └── 003_fix_stack_read_rls.sql  # Allows stack owners to read new rows during INSERT ... RETURNING
+│       └── 003_fix_stack_read_rls.sql  # Allows stack owners to read rows during INSERT ... RETURNING
 ├── tests/
-│   ├── site-structure.test.js  # Verifies SPA routing, AuthGate, PWA files, and registration validation
-│   └── utilities.test.js       # Unit tests for health scoring and license compatibility checks
+│   ├── site-structure.test.js  # Verifies SPA routing, AuthGate, PWA files, and registration form
+│   └── utilities.test.js       # Unit tests for healthScore and licenseChecker
 ├── .env.example                # Environment variable template
 ├── vite.config.js              # Vite configuration
 └── package.json
@@ -107,21 +133,19 @@ DevPulse/
 ## Local Installation & Setup
 
 ### 1. Prerequisites
-
 - **Node.js** `20.19+` (Node.js `22` recommended)
 - **npm** or **pnpm**
-- A **Supabase** project (free tier works)
+- A **Supabase** project
 
 ### 2. Install Dependencies
-
 ```bash
 cd DevPulse
 npm install
+# or: pnpm install
 ```
 
 ### 3. Configure Environment Variables
-
-Copy `.env.example` to `.env` (or `.env.local`) inside `DevPulse/` and fill in your Supabase project **root URL** and **public anon/publishable key**:
+Copy `.env.example` to `.env` (or `.env.local`) inside `DevPulse/`:
 
 ```env
 VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
@@ -129,67 +153,63 @@ VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLIC_ANON_OR_PUBLISHABLE_KEY
 ```
 
 > **Important:**
-> - Use your base project URL (`https://YOUR_PROJECT_REF.supabase.co`) — do **not** append `/rest/v1/`.
-> - **Never** put a `service_role` or secret key in any `VITE_` variable because Vite embeds `VITE_` variables into client-side browser bundles.
-> - `.env` and `.env.local` are already excluded in `.gitignore`.
+> - Set `VITE_SUPABASE_URL` to your **base project URL** (`https://YOUR_PROJECT_REF.supabase.co`) — do **not** include `/rest/v1/`.
+> - Use only your **public anon or publishable key**. Never put a `service_role` or secret key in any `VITE_` variable.
+> - `.env` and `.env.local` are ignored by `.gitignore`.
 
 ### 4. Set Up the Supabase Database
-
-Open your project in the **Supabase Dashboard → SQL Editor** and execute the migration scripts **in order**:
-
-1. `supabase/migrations/001_devpulse.sql` — enums, `profiles`, `stacks`, `stack_members`, `saved_items`, triggers, private helpers, RPCs, and RLS policies.
-2. `supabase/migrations/002_devpulse_profiles.sql` — adds `display_name` to `profiles` and updates the signup trigger.
-3. `supabase/migrations/003_fix_stack_read_rls.sql` — updates `stack_read` RLS so `createStack` (`INSERT ... RETURNING`) succeeds before the `AFTER INSERT` trigger adds the owner row to `stack_members`.
+In **Supabase Dashboard → SQL Editor**, execute the three migration files **in order**:
+1. `supabase/migrations/001_devpulse.sql`
+2. `supabase/migrations/002_devpulse_profiles.sql`
+3. `supabase/migrations/003_fix_stack_read_rls.sql`
 
 ### 5. Configure Supabase Authentication
-
-1. In **Supabase → Authentication → Providers**, ensure **Email** sign-in is enabled.
-2. In **Supabase → Authentication → URL Configuration**:
-   - Set **Site URL** to `http://localhost:5173` (or your production HTTPS origin).
-   - Add these **Redirect URLs**:
+1. Under **Authentication → Providers**, enable **Email** sign-in.
+2. Under **Authentication → URL Configuration**:
+   - Set **Site URL** to `http://localhost:5173` for local dev (or `https://devvplus.vercel.app` for production).
+   - Add **Redirect URLs** for both local and production environments:
      ```text
      http://localhost:5173/login/
      http://localhost:5173/reset-password/
+     https://devvplus.vercel.app/login/
+     https://devvplus.vercel.app/reset-password/
      ```
-     *(Use your production HTTPS URLs when deploying.)*
-3. Configure an SMTP provider in Supabase for reliable signup verification and password-reset emails (or toggle **Confirm email** off under **Authentication → Providers → Email** during local testing).
+3. Configure custom SMTP in Supabase for production emails, or toggle **Confirm email** off under **Authentication → Providers → Email** for fast local testing.
 
-### 6. Start the Development Server
-
+### 6. Run Locally
 ```bash
 npm run dev
 ```
-
-Open `http://localhost:5173/` in your browser, register an account at `/register/`, confirm your email if enabled, and sign in at `/login/`.
-
----
-
-## Available Scripts
-
-Run these from inside `DevPulse/`:
-
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Start Vite development server on port `5173` (`--host 0.0.0.0`) |
-| `npm run build` | Build the optimized SPA bundle + PWA assets into `dist/` |
-| `npm run preview` | Preview the production `dist/` build locally (with Service Worker active) |
-| `npm test` | Run the test suite (`node --test tests/*.test.js`) |
+Open `http://localhost:5173/` in your browser.
 
 ---
 
-## Production Build & Deployment
+## Scripts & Testing
 
-1. Ensure `.env` / `.env.local` contains your production `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
-2. Build the production bundle:
-   ```bash
-   npm run build
-   ```
-3. Deploy the entire `dist/` directory to a static host (Vercel, Netlify, Cloudflare Pages, etc.) with **SPA fallback routing enabled** (rewrite unknown paths to `/index.html` with status `200`) so direct refreshes on routes like `/dashboard/` or `/stacks/` resolve cleanly.
-4. Serve over **HTTPS** (required for Service Workers) and add your production `/login/` and `/reset-password/` URLs to **Supabase → Authentication → URL Configuration**.
+Run from inside `DevPulse/`:
+
+| Script | Command | Purpose |
+| --- | --- | --- |
+| Dev server | `npm run dev` | Start Vite development server on port `5173` (`--host 0.0.0.0`) |
+| Production build | `npm run build` | Build optimized SPA + PWA assets into `dist/` |
+| Preview build | `npm run preview` | Serve `dist/` locally (with Service Worker active) |
+| Run tests | `npm test` | Execute `node --test tests/*.test.js` |
 
 ---
 
-## Notes & Disclaimers
+## Production Deployment (Vercel)
 
-- **GitHub API Rate Limits**: Repository and issue searches use unauthenticated public GitHub REST API requests, which are subject to GitHub's unauthenticated rate limits.
-- **Health Scores & License Warnings**: Repository health scores (0–100) are heuristic indicators based on freshness, stars, open issues, archived status, and license presence—not security audits. License-mix warnings highlight combinations that warrant review and do not constitute legal advice.
+Live URL: **[https://devvplus.vercel.app/](https://devvplus.vercel.app/)**
+
+When deploying to Vercel (or any static SPA host):
+1. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the project's Environment Variables.
+2. Build command: `npm run build` · Output directory: `dist`.
+3. Configure **SPA fallback rewrites** so direct visits or browser refreshes on routes like `/dashboard/` or `/stacks/detail/` serve `/index.html` (for example, via a `vercel.json` rewrite from `/(.*)` to `/index.html`).
+4. Ensure `https://devvplus.vercel.app/login/` and `https://devvplus.vercel.app/reset-password/` are listed in **Supabase → Authentication → URL Configuration**.
+
+---
+
+## Disclaimers
+
+- Repository health scores (`0–100`) are heuristic indicators, not security audits.
+- License compatibility checks flag common SPDX combinations for manual review and do not constitute legal advice.

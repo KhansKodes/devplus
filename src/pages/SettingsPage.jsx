@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useOnlineStatus } from '../hooks/useOfflineCache';
+import Link from '../components/ui/Link';
 
 export const INTERESTS = [
   { id: 'react', label: 'React', info: 'Frontend & UI' },
@@ -55,12 +56,12 @@ export default function SettingsPage() {
   };
   return (
     <div className="shell max-w-5xl py-12 sm:py-16">
-      <a
-        href="/dashboard/"
+      <Link
+        to="/dashboard/"
         className="mb-7 inline-flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-[#86f3dd]"
       >
         <ArrowLeft size={16} /> Back to dashboard
-      </a>
+      </Link>
       <p className="eyebrow mb-3">MAKE IT YOURS</p>
       <h1 className="page-title">Personalize your DevPulse</h1>
       <p className="muted mt-3 max-w-2xl">
@@ -139,12 +140,12 @@ export default function SettingsPage() {
             <p className="mt-2 text-sm leading-6 text-slate-400">
               Use the dashboard filters to narrow results by topic, publisher or keywords.
             </p>
-            <a
-              href="/dashboard/"
+            <Link
+              to="/dashboard/"
               className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#87eedb]"
             >
               Open dashboard <ChevronRight size={16} />
-            </a>
+            </Link>
           </div>
         </aside>
       </div>

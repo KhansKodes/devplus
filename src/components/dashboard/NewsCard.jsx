@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { ArrowUpRight, Bookmark, Heart } from 'lucide-react';
 import SaveToStack from '../ui/SaveToStack';
 import { useAuth } from '../../hooks/useAuth';
@@ -13,7 +13,7 @@ function getBookmarks(key) {
   }
 }
 
-export default function NewsCard({ article, stacks = [] }) {
+const NewsCard = memo(function NewsCard({ article, stacks = [] }) {
   const { user } = useAuth();
   const key = `devpulse:bookmarks:${user?.id || 'guest'}`;
   const [bookmarked, setBookmarked] = useState(() =>
@@ -76,4 +76,6 @@ export default function NewsCard({ article, stacks = [] }) {
       </div>
     </article>
   );
-}
+});
+
+export default NewsCard;

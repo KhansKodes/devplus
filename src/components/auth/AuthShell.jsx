@@ -1,4 +1,5 @@
 import { Activity, ArrowUpRight, CodeXml, Layers3, ShieldCheck, Sparkles } from 'lucide-react';
+import Link from '../ui/Link';
 
 const highlights = [
   {
@@ -64,12 +65,12 @@ export default function AuthShell({ title, subtitle, children, mode }) {
           <p className="muted mt-3">{subtitle}</p>
           {children}
         </div>
-        <a
-          href="/"
+        <Link
+          to="/"
           className="mt-6 inline-flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-[#83f2dc]"
         >
           Explore DevPulse first <ArrowUpRight size={14} />
-        </a>
+        </Link>
       </section>
     </div>
   );

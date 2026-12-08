@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Activity, ArrowRight, ChevronDown, LogOut, Menu, X } from 'lucide-react';
 import Link from '../ui/Link';
 import { useAuth } from '../../hooks/useAuth';
@@ -22,13 +23,18 @@ export default function Navbar({ marketing = false }) {
   const [open, setOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [error, setError] = useState('');
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
   const links = marketing ? marketingLinks : menu;
-  const current = window.location.pathname;
+  useEffect(() => {
+    setOpen(false);
+    setProfileOpen(false);
+  }, [pathname]);
   const signOut = async () => {
     try {
       setError('');
       await logout();
-      window.location.assign('/');
+      navigate('/', { replace: true });
     } catch (e) {
       setError(e.message);
     }
@@ -50,7 +56,7 @@ export default function Navbar({ marketing = false }) {
             <Link
               key={href}
               to={href}
-              className={`rounded-lg px-3.5 py-2 text-[13px] font-semibold transition ${!marketing && current.startsWith(href) ? 'bg-white/7 text-[#85f2dd]' : 'text-[#98aabd] hover:bg-white/5 hover:text-white'}`}
+              className={`rounded-lg px-3.5 py-2 text-[13px] font-semibold transition ${!marketing && pathname.startsWith(href) ? 'bg-white/7 text-[#85f2dd]' : 'text-[#98aabd] hover:bg-white/5 hover:text-white'}`}
             >
               {title}
             </Link>

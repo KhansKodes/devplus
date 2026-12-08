@@ -1,0 +1,16 @@
+{
+  "name": "DevPulse",
+  "short_name": "DevPulse",
+  "description": "Open-source developer intelligence workspace for discovering repositories, tracking tech news, and evaluating project stacks.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090e1b",
+  "theme_color": "#08111f",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

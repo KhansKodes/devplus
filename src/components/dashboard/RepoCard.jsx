@@ -1,9 +1,10 @@
+import { memo } from 'react';
 import { ArrowUpRight, Code2, GitFork, Scale, Star, CircleDot } from 'lucide-react';
 import HealthBadge from '../ui/HealthBadge';
 import SaveToStack from '../ui/SaveToStack';
 import { number, isSafeUrl } from '../../utils/format';
 
-export default function RepoCard({ repo, stacks = [] }) {
+const RepoCard = memo(function RepoCard({ repo, stacks = [] }) {
   return (
     <article className="panel group flex h-full flex-col p-5 transition hover:border-[#3d6572] hover:bg-[#142138]">
       <div className="mb-4 flex items-start justify-between gap-3">
@@ -58,4 +59,6 @@ export default function RepoCard({ repo, stacks = [] }) {
       </div>
     </article>
   );
-}
+});
+
+export default RepoCard;

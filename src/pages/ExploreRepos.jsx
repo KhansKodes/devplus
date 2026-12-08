@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { ArrowUpRight, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
 import RepoCard from '../components/dashboard/RepoCard';
 import SectionHeading from '../components/ui/SectionHeading';
@@ -21,39 +22,43 @@ const languages = [
   'Ruby',
 ];
 const licenses = ['mit', 'apache-2.0', 'gpl-3.0', 'bsd-3-clause', 'mpl-2.0'];
-const initial = new URLSearchParams(window.location.search);
-const initialSearch = {
-  q: initial.get('q') || '',
-  sort: initial.get('sort') || 'best-match',
-  language: initial.get('language') || '',
-  license: initial.get('license') || '',
-  minStars: initial.get('minStars') || '0',
-};
+
+function readSearchFilters(searchParams) {
+  return {
+    q: searchParams.get('q') || '',
+    sort: searchParams.get('sort') || 'best-match',
+    language: searchParams.get('language') || '',
+    license: searchParams.get('license') || '',
+    minStars: searchParams.get('minStars') || '0',
+  };
+}
 
 export default function ExploreRepos() {
   const { topics } = useAuth();
   const { stacks } = useStacks();
-  const [filters, setFilters] = useState(initialSearch);
-  const [applied, setApplied] = useState(initialSearch);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialQuery = searchParams.get('q') || '';
+  const [filters, setFilters] = useState(() => readSearchFilters(searchParams));
+  const [applied, setApplied] = useState(() => readSearchFilters(searchParams));
   useEffect(() => {
-    if (!initialSearch.q) {
+    if (!initialQuery && topics[0]) {
       setFilters((v) => ({ ...v, q: topics[0] }));
       setApplied((v) => ({ ...v, q: topics[0] }));
     }
-  }, [topics[0]]);
+  }, [initialQuery, topics]);
   const update = (key, val) => setFilters((v) => ({ ...v, [key]: val }));
   const submit = (event) => {
     event?.preventDefault();
     if (!filters.q.trim()) return;
     const next = { ...filters, q: filters.q.trim() };
     setApplied(next);
-    window.history.replaceState(null, '', `?${new URLSearchParams(next)}`);
+    setSearchParams(next, { replace: true });
   };
   const choose = (q) => {
     const next = { ...filters, q };
     setFilters(next);
     setApplied(next);
-    window.history.replaceState(null, '', `?${new URLSearchParams(next)}`);
+    setSearchParams(next, { replace: true });
   };
   const key = `repos:${JSON.stringify(applied).toLowerCase()}`;
   const { data, loading, error, fromCache, refresh } = useOfflineCache({

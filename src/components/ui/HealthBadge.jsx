@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { getHealthScore } from '../../utils/healthScore';
 
 const tones = {
@@ -5,7 +6,8 @@ const tones = {
   amber: 'border-amber-400/30 bg-amber-400/10 text-amber-300',
   red: 'border-rose-400/30 bg-rose-400/10 text-rose-300',
 };
-export default function HealthBadge({ repo, showScore = true }) {
+
+const HealthBadge = memo(function HealthBadge({ repo, showScore = true }) {
   const health = getHealthScore(repo);
   return (
     <span
@@ -17,4 +19,6 @@ export default function HealthBadge({ repo, showScore = true }) {
       {health.label}
     </span>
   );
-}
+});
+
+export default HealthBadge;

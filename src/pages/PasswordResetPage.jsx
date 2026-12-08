@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight, CheckCircle2, LockKeyhole } from 'lucide-react';
 import AuthShell from '../components/auth/AuthShell';
+import Link from '../components/ui/Link';
 import { configured, supabase } from '../lib/supabaseClient';
 import { useAuth } from '../hooks/useAuth';
 
@@ -37,9 +38,9 @@ export default function PasswordResetPage() {
         <div className="success-box mt-8">
           <CheckCircle2 size={24} className="mb-3" />
           <p>Password updated successfully.</p>
-          <a href="/login/" className="btn-primary mt-5">
+          <Link to="/login/" className="btn-primary mt-5">
             Sign in <ArrowRight size={16} />
-          </a>
+          </Link>
         </div>
       ) : loading ? (
         <p className="muted mt-8" role="status">
@@ -49,9 +50,9 @@ export default function PasswordResetPage() {
         <div className="error-box mt-8">
           Your recovery session is unavailable or has expired. Return to the sign-in page, enter
           your email and request a new password-reset link.{' '}
-          <a href="/login/" className="mt-3 block font-bold underline">
+          <Link to="/login/" className="mt-3 block font-bold underline">
             Back to sign in
-          </a>
+          </Link>
         </div>
       ) : (
         <form onSubmit={submit} className="mt-8 space-y-4">

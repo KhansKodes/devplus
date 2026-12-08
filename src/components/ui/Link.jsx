@@ -1,8 +1,17 @@
-/** Native document navigation keeps DevPulse a true multi-page Vite application. */
+import { Link as RouterLink } from 'react-router-dom';
+
+/** Uses React Router for internal navigation and native anchors for hash/external URLs. */
 export default function Link({ to, children, ...props }) {
+  if (typeof to === 'string' && (to.startsWith('#') || /^https?:\/\//i.test(to))) {
+    return (
+      <a href={to} {...props}>
+        {children}
+      </a>
+    );
+  }
   return (
-    <a href={to} {...props}>
+    <RouterLink to={to} {...props}>
       {children}
-    </a>
+    </RouterLink>
   );
 }

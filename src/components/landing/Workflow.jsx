@@ -1,4 +1,5 @@
 import { ArrowDownRight, Check, LockKeyhole, SlidersHorizontal, Terminal } from 'lucide-react';
+import Link from '../ui/Link';
 
 const steps = [
   {
@@ -43,9 +44,9 @@ export default function Workflow() {
               A simple onboarding flow designed for the way developers actually work.
             </p>
           </div>
-          <a href="/register/" className="btn-outline">
+          <Link to="/register/" className="btn-outline">
             Create your workspace <ArrowDownRight size={16} />
-          </a>
+          </Link>
         </div>
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
           {steps.map(({ number, icon: Icon, title, body }) => (

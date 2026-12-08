@@ -1,18 +1,21 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, LockKeyhole, Mail, UserRound } from 'lucide-react';
 import { configured, supabase } from '../lib/supabaseClient';
 import { useAuth } from '../hooks/useAuth';
 import AuthShell from '../components/auth/AuthShell';
+import Link from '../components/ui/Link';
 
 export default function RegisterPage() {
   const { user, loading } = useAuth();
+  const navigate = useNavigate();
   const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' });
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    if (!loading && user && !busy && !success) window.location.replace('/dashboard/');
-  }, [loading, user, busy, success]);
+    if (!loading && user && !busy && !success) navigate('/dashboard/', { replace: true });
+  }, [loading, user, busy, success, navigate]);
   const update = (key) => (event) => setForm((prev) => ({ ...prev, [key]: event.target.value }));
   const submit = async (event) => {
     event.preventDefault();
@@ -62,9 +65,9 @@ export default function RegisterPage() {
             If email confirmation is enabled, check your inbox first. Then sign in with your email
             and password.
           </p>
-          <a className="btn-primary mt-6 w-full" href="/login/">
+          <Link className="btn-primary mt-6 w-full" to="/login/">
             Continue to sign in <ArrowRight size={16} />
-          </a>
+          </Link>
         </div>
       ) : (
         <form onSubmit={submit} className="mt-8 space-y-4">
@@ -143,9 +146,9 @@ export default function RegisterPage() {
           </button>
           <p className="pt-3 text-center text-sm text-slate-400">
             Already a member?{' '}
-            <a className="font-bold text-[#81f0d9] hover:underline" href="/login/">
+            <Link className="font-bold text-[#81f0d9] hover:underline" to="/login/">
               Sign in
-            </a>
+            </Link>
           </p>
         </form>
       )}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { safeCacheRead, safeCacheWrite } from '../lib/db';
 import { messageOf } from '../utils/format';
 
@@ -61,5 +61,6 @@ export function useOfflineCache({ table, key, loader, enabled = true }) {
       active = false;
     };
   }, [table, key, online, enabled, revision]);
-  return { ...state, online, refresh: () => setRevision((n) => n + 1) };
+  const refresh = useCallback(() => setRevision((n) => n + 1), []);
+  return { ...state, online, refresh };
 }

@@ -1,12 +1,16 @@
 import { WifiOff } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 import Navbar from './Navbar';
 import { useOnlineStatus } from '../../hooks/useOfflineCache';
 
-export default function AppLayout({ children, marketing = false }) {
+export default function AppLayout({ children, marketing }) {
   const online = useOnlineStatus();
+  const { pathname } = useLocation();
+  const isMarketing = marketing ?? pathname === '/';
+
   return (
     <div className="flex min-h-screen flex-col">
-      <Navbar marketing={marketing} />
+      <Navbar marketing={isMarketing} />
       {!online && (
         <div
           role="status"

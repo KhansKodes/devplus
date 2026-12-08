@@ -10,7 +10,6 @@ export const date = (value) =>
         year: 'numeric',
       })
     : 'Unknown';
-export const plural = (count, label) => `${count} ${label}${count === 1 ? '' : 's'}`;
 export const messageOf = (error) =>
   error instanceof Error ? error.message : String(error || 'Something went wrong');
 export const isSafeUrl = (url) => {

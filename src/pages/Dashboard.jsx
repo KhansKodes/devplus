@@ -72,8 +72,8 @@ export default function Dashboard() {
           { icon: Radio, value: topics.length, label: 'Your tracked topics', to: '/settings/' },
           { icon: Layers3, value: stacks.length, label: 'Project stacks', to: '/stacks/' },
         ].map(({ icon: Icon, value, label, to }) => (
-          <a
-            href={to}
+          <Link
+            to={to}
             key={label}
             className="panel flex items-center gap-4 p-5 transition hover:border-[#47776f]"
           >
@@ -85,7 +85,7 @@ export default function Dashboard() {
               <p className="text-xs text-slate-400">{label}</p>
             </div>
             <ArrowUpRight size={15} className="ml-auto text-slate-500" />
-          </a>
+          </Link>
         ))}
       </div>
       <section id="feed" className="scroll-mt-28">

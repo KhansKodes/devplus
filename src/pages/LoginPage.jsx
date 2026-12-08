@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, LockKeyhole, Mail } from 'lucide-react';
 import { configured, supabase } from '../lib/supabaseClient';
 import { useAuth } from '../hooks/useAuth';
 import AuthShell from '../components/auth/AuthShell';
+import Link from '../components/ui/Link';
 
-function safeNext() {
-  const next = new URLSearchParams(window.location.search).get('next') || '/dashboard/';
+function safeNext(searchParams) {
+  const next = searchParams.get('next') || '/dashboard/';
   return next.startsWith('/') && !next.startsWith('//') && !next.includes('\\')
     ? next
     : '/dashboard/';
@@ -13,13 +15,16 @@ function safeNext() {
 
 export default function LoginPage() {
   const { user, loading } = useAuth();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const nextPath = safeNext(searchParams);
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   useEffect(() => {
-    if (!loading && user) window.location.replace(safeNext());
-  }, [loading, user]);
+    if (!loading && user) navigate(nextPath, { replace: true });
+  }, [loading, user, nextPath, navigate]);
   const submit = async (event) => {
     event.preventDefault();
     setError('');
@@ -29,7 +34,7 @@ export default function LoginPage() {
         throw new Error('Sign in requires configured Supabase and internet access.');
       const { error: authError } = await supabase.auth.signInWithPassword(form);
       if (authError) throw authError;
-      window.location.assign(safeNext());
+      navigate(nextPath, { replace: true });
     } catch (err) {
       setError(err.message || 'Sign in failed.');
       setBusy(false);
@@ -120,9 +125,9 @@ export default function LoginPage() {
         </button>
         <p className="pt-3 text-center text-sm text-slate-400">
           New to DevPulse?{' '}
-          <a href="/register/" className="font-bold text-[#81f0d9] hover:underline">
+          <Link to="/register/" className="font-bold text-[#81f0d9] hover:underline">
             Create account
-          </a>
+          </Link>
         </p>
       </form>
     </AuthShell>

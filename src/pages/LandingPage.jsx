@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Zap,
 } from 'lucide-react';
+import Link from '../components/ui/Link';
 import HealthPreview from '../components/landing/HealthPreview';
 import FeatureGrid from '../components/landing/FeatureGrid';
 import Workflow from '../components/landing/Workflow';
@@ -30,9 +31,9 @@ export default function LandingPage() {
               what makes them healthy, follow relevant tech news and contribute with purpose.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-3">
-              <a href="/register/" className="btn-primary px-7">
+              <Link to="/register/" className="btn-primary px-7">
                 Create your free workspace <ArrowRight size={17} />
-              </a>
+              </Link>
               <a href="#features" className="btn-outline">
                 Explore features <ArrowUpRight size={16} />
               </a>
@@ -144,9 +145,9 @@ export default function LandingPage() {
             Sign up, follow the technologies you love, and build a developer workspace that works
             the way you do.
           </p>
-          <a href="/register/" className="btn-primary mt-8 px-7">
+          <Link to="/register/" className="btn-primary mt-8 px-7">
             Start with DevPulse <ArrowRight size={17} />
-          </a>
+          </Link>
         </div>
       </section>
     </>

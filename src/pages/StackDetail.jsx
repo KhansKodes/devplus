@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Download, ExternalLink } from 'lucide-react';
 import Link from '../components/ui/Link';
-import StackCharts from '../components/stacks/StackCharts';
 import StackEditor from '../components/stacks/StackEditor';
 import StackItems from '../components/stacks/StackItems';
 import StackQuickAdd from '../components/stacks/StackQuickAdd';
@@ -15,8 +15,11 @@ import { fetchStackDetail, removeSavedItem } from '../services/stackService';
 import { exportStackBriefing } from '../services/pdfExportService';
 import { messageOf } from '../utils/format';
 
+const StackCharts = lazy(() => import('../components/stacks/StackCharts'));
+
 export default function StackDetail() {
-  const id = new URLSearchParams(window.location.search).get('id');
+  const [searchParams] = useSearchParams();
+  const id = searchParams.get('id');
   const { user } = useAuth();
   const online = useOnlineStatus();
   const [detail, setDetail] = useState(null);
@@ -102,7 +105,11 @@ export default function StackDetail() {
       </div>
       {role === 'owner' && <StackEditor stack={stack} online={online} onUpdated={reload} />}
       <StateNotice error={error} />
-      <StackCharts repos={repos} />
+      <Suspense
+        fallback={<div className="panel-soft p-6 text-sm text-slate-400">Loading charts…</div>}
+      >
+        <StackCharts repos={repos} />
+      </Suspense>
       <LicensePanel repos={repos} />
       {canEdit && <StackQuickAdd stackId={id} online={online} onAdded={reload} />}
       <StackItems items={items} canEdit={canEdit} online={online} onRemove={remove} />

@@ -1,4 +1,5 @@
 import { Filter, Search, SlidersHorizontal } from 'lucide-react';
+import Link from '../ui/Link';
 
 export default function FeedFilters({
   topics,
@@ -79,9 +80,9 @@ export default function FeedFilters({
       </div>
       <p className="flex items-center gap-2 text-xs text-[#869db0]">
         <Filter size={13} /> Change your interests anytime from{' '}
-        <a className="font-bold text-[#83edd9] hover:underline" href="/settings/">
+        <Link className="font-bold text-[#83edd9] hover:underline" to="/settings/">
           My interests
-        </a>
+        </Link>
         .
       </p>
     </div>

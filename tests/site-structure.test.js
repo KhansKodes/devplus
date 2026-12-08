@@ -4,10 +4,11 @@ import { readFileSync, existsSync } from 'node:fs';
 
 const privateRoutes = ['/dashboard', '/explore', '/stacks', '/stacks/detail', '/settings'];
 
-test('SPA entry HTML, main script, and PWA manifest/service worker are present', () => {
+test('SPA entry HTML, main script, Vercel rewrite, and PWA manifest/service worker are present', () => {
   assert.equal(existsSync('index.html'), true, 'Missing root index.html');
   assert.equal(existsSync('src/main.jsx'), true, 'Missing src/main.jsx');
   assert.equal(existsSync('src/App.jsx'), true, 'Missing src/App.jsx');
+  assert.equal(existsSync('vercel.json'), true, 'Missing vercel.json');
   assert.equal(existsSync('public/sw.js'), true, 'Missing public/sw.js');
   assert.equal(
     existsSync('public/manifest.webmanifest'),

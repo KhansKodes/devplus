@@ -1,4 +1,4 @@
-const CACHE_NAME = 'devpulse-shell-v1';
+const CACHE_NAME = 'devpulse-shell-__CACHE_VERSION__';
 const APP_SHELL = ['/', '/index.html', '/favicon.svg', '/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
@@ -26,7 +26,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin || url.pathname === '/sw.js') return;
 
   if (request.mode === 'navigate') {
     event.respondWith(
@@ -35,17 +35,26 @@ self.addEventListener('fetch', (event) => {
           if (response.ok) {
             const copy = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy));
+            return response;
           }
-          return response;
+          return caches.match('/index.html').then((cached) => cached || response);
         })
-        .catch(() => caches.match('/index.html')),
+        .catch(() =>
+          caches
+            .match('/index.html')
+            .then((cached) => cached || caches.match('/') || Response.error()),
+        ),
     );
     return;
   }
 
   event.respondWith(
     caches.match(request).then((cached) => {
-      const networkFetch = fetch(request)
+      if (cached && url.pathname.startsWith('/assets/')) {
+        return cached;
+      }
+
+      return fetch(request)
         .then((response) => {
           if (response.ok) {
             const copy = response.clone();
@@ -53,9 +62,7 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => cached);
-
-      return cached || networkFetch;
+        .catch(() => cached || Response.error());
     }),
   );
 });

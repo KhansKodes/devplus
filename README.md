@@ -204,7 +204,7 @@ Live URL: **[https://devvplus.vercel.app/](https://devvplus.vercel.app/)**
 When deploying to Vercel (or any static SPA host):
 1. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the project's Environment Variables.
 2. Build command: `npm run build` · Output directory: `dist`.
-3. Configure **SPA fallback rewrites** so direct visits or browser refreshes on routes like `/dashboard/` or `/stacks/detail/` serve `/index.html` (for example, via a `vercel.json` rewrite from `/(.*)` to `/index.html`).
+3. [vercel.json](vercel.json) is configured with **SPA fallback rewrites** (routing paths like `/dashboard/` or `/stacks/detail/` to `/index.html`) and `Cache-Control: no-cache` headers for `/sw.js`.
 4. Ensure `https://devvplus.vercel.app/login/` and `https://devvplus.vercel.app/reset-password/` are listed in **Supabase → Authentication → URL Configuration**.
 
 ---

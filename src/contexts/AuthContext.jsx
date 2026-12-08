@@ -4,6 +4,21 @@ import { configured, supabase } from '../lib/supabaseClient';
 export const AuthContext = createContext(null);
 export const DEFAULT_TOPICS = ['react', 'ai', 'cloud', 'cybersecurity'];
 
+function readOfflineSession() {
+  try {
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i);
+      if (key && /^sb-[a-z0-9-]+-auth-token$/i.test(key)) {
+        const parsed = JSON.parse(localStorage.getItem(key) || 'null');
+        if (parsed?.user?.id) return parsed;
+      }
+    }
+  } catch {
+    /* private storage might be unavailable */
+  }
+  return null;
+}
+
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(configured);
@@ -14,28 +29,41 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (!supabase) return;
     let active = true;
-    supabase.auth
-      .getSession()
-      .then(({ data }) => {
-        if (active) {
-          setSession(data.session);
+    const syncSession = () => {
+      supabase.auth
+        .getSession()
+        .then(({ data }) => {
+          if (!active) return;
+          if (data.session) {
+            setSession(data.session);
+          } else if (!navigator.onLine) {
+            setSession(readOfflineSession());
+          } else {
+            setSession(null);
+          }
           setLoading(false);
-        }
-      })
-      .catch(() => {
-        if (active) setLoading(false);
-      });
+        })
+        .catch(() => {
+          if (!active) return;
+          if (!navigator.onLine) setSession(readOfflineSession());
+          setLoading(false);
+        });
+    };
+
+    syncSession();
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, next) => {
       if (active) {
-        setSession(next);
+        setSession(next || (!navigator.onLine ? readOfflineSession() : null));
         setLoading(false);
       }
     });
+    window.addEventListener('online', syncSession);
     return () => {
       active = false;
       subscription.unsubscribe();
+      window.removeEventListener('online', syncSession);
     };
   }, []);
 

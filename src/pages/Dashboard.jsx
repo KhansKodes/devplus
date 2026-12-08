@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowUpRight, GitPullRequest, Layers3, Newspaper, Radio, Sparkles } from 'lucide-react';
+import { ArrowUpRight, GitPullRequest, Layers3, Newspaper, Radio } from 'lucide-react';
 import Link from '../components/ui/Link';
 import SectionHeading from '../components/ui/SectionHeading';
 import StateNotice from '../components/ui/StateNotice';
@@ -41,9 +41,6 @@ export default function Dashboard() {
     <div className="shell pb-12 pt-12 sm:pt-16">
       <section className="relative mb-9 overflow-hidden rounded-[26px] border border-[#365258] bg-[linear-gradient(110deg,#12383e,#10283a_60%,#15223a)] px-6 py-9 sm:px-9">
         <span className="absolute -right-10 -top-16 size-72 rounded-full bg-teal-300/5 blur-3xl" />
-        <p className="eyebrow mb-4">
-          <Sparkles size={14} className="mr-1 inline" /> YOUR PERSONAL DEVELOPER HUB
-        </p>
         <h1 className="text-3xl font-black tracking-[-.045em] sm:text-4xl">
           Welcome back, {name}
           <span className="text-[#81f1d8]">.</span>
